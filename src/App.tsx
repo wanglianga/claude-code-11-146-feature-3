@@ -1,88 +1,45 @@
-import { useStitchProject } from './state/useStitchProject';
-import SourcePanel from './components/SourcePanel';
-import Stage from './components/Stage';
-import PositionBar from './components/PositionBar';
-import SearchPanel from './components/SearchPanel';
-import { Heatmap, NarrowGrid } from './components/Heatmap';
-import CandidateInspector from './components/CandidateInspector';
-import DiagnosticsPanel from './components/DiagnosticsPanel';
-import ExportPanel from './components/ExportPanel';
-import Toasts from './components/Toasts';
+import { useEffect, useState } from 'react';
+import StitchConsole from './components/StitchConsole';
+import HdrConsole from './components/hdr/HdrConsole';
+
+type WorkbenchMode = 'stitch' | 'hdr';
+const MODE_KEY = 'workbench-mode';
 
 export default function App() {
-  const store = useStitchProject();
+  const [mode, setMode] = useState<WorkbenchMode>(() => {
+    const saved = window.localStorage.getItem(MODE_KEY);
+    return saved === 'hdr' || saved === 'stitch' ? saved : 'stitch';
+  });
 
-  if (!store.booted) {
-    return (
-      <div className="boot-screen">
-        <div className="spinner" />
-        <div className="muted">正在恢复 IndexedDB 工程 / 生成代码纹理样本…</div>
-      </div>
-    );
-  }
-
-  const fullValid = !!store.fullRun && store.fullRun.signature === store.signature;
-  const narrowValid = !!store.narrowRun && store.narrowRun.signature === `${store.signature}#narrow`;
-  const saveDot =
-    store.saveState.status === 'saving' ? 'saving' : store.saveState.status === 'error' ? 'error' : '';
+  useEffect(() => {
+    window.localStorage.setItem(MODE_KEY, mode);
+  }, [mode]);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="logo">🧩</span>
-          <h1>整数平移拼接台</h1>
-          <span className="sub">INTEGER TRANSLATION STITCH CONSOLE</span>
-        </div>
-        <div className="spacer" />
-        <div className="version-chips" title="图像 / 搜索范围 / 候选评分 / 确认合成为相互独立的版本">
-          <span className="chip">源版本 v<b>{store.versions.sources}</b></span>
-          <span className="chip">范围版本 v<b>{store.versions.config}</b></span>
-          <span className="chip">候选版本 v<b>{store.versions.candidates}</b></span>
-          <span className="chip">确认版本 v<b>{store.versions.adoption}</b></span>
-        </div>
-        <div className="save-state">
-          <span className={`dot ${saveDot}`} />
-          {store.saveState.status === 'saved' && store.saveState.at
-            ? `已落盘 IndexedDB · ${new Date(store.saveState.at).toLocaleTimeString()}`
-            : store.saveState.status === 'error'
-              ? 'IndexedDB 保存失败'
-              : '自动保存到 IndexedDB…'}
-        </div>
-      </header>
-
-      <div className="workspace">
-        <SourcePanel store={store} />
-
-        <main className="center-col">
-          <Stage store={store} />
-          <PositionBar store={store} />
-        </main>
-
-        <aside className="panel right-panel">
-          <SearchPanel store={store} />
-
-          <section className="card">
-            <h2>
-              候选热图 <span className="tag">点击格子选偏移 · 颜色=S/n 越低越好 · 灰格重叠不足</span>
-            </h2>
-            <Heatmap run={store.fullRun} valid={fullValid} selected={store.selected} onPick={store.actions.pickOffset} />
-          </section>
-
-          <section className="card">
-            <h2>
-              5×5 窄窗直接复核 <span className="tag">围绕 FFT 最佳 ±2，逐像素裁决</span>
-            </h2>
-            <NarrowGrid run={store.narrowRun} selected={store.selected} valid={narrowValid} onPick={store.actions.pickOffset} />
-          </section>
-
-          <CandidateInspector store={store} />
-          <DiagnosticsPanel store={store} />
-          <ExportPanel store={store} />
-        </aside>
+    <div className="workbench-shell">
+      <div className="mode-switch-top" role="tablist" aria-label="工作台切换">
+        <button
+          role="tab"
+          aria-selected={mode === 'stitch'}
+          className={mode === 'stitch' ? 'active' : ''}
+          onClick={() => setMode('stitch')}
+          title="两张同平面图的整数平移配准与合成"
+        >
+          🧩 整数平移拼接台
+        </button>
+        <button
+          role="tab"
+          aria-selected={mode === 'hdr'}
+          className={mode === 'hdr' ? 'active' : ''}
+          onClick={() => setMode('hdr')}
+          title="同尺寸像素对齐曝光组的高范围融合与显示稿"
+        >
+          🌗 注册曝光融合台
+        </button>
+        <span className="grow" />
+        <span className="faint small">两个工作台工程独立持版、独立落盘 IndexedDB，互不回填</span>
       </div>
-
-      <Toasts toasts={store.toasts} onDismiss={store.actions.dismissToast} />
+      {mode === 'stitch' ? <StitchConsole /> : <HdrConsole />}
     </div>
   );
 }

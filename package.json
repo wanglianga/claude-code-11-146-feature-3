@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "verify": "vitest run --reporter=verbose",
     "smoke": "tsx scripts/browser-smoke.ts",
+    "smoke:hdr": "tsx scripts/hdr-smoke.ts",
     "smoke:chromium-deps": "bash scripts/setup-chromium-deps.sh"
   },
   "dependencies": {

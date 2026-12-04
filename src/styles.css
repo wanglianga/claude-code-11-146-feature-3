@@ -333,3 +333,95 @@ input[type='file'] { display: none; }
   .stage-wrap { min-height: 380px; height: 52vh; }
   .version-chips { display: none; }
 }
+
+/* ---------------- 双工作台外壳与 HDR 融合台 ---------------- */
+
+.workbench-shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.mode-switch-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.mode-switch-top .grow { flex: 1; }
+.workbench-shell .app { height: auto; flex: 1 1 auto; min-height: 0; }
+
+.hdr-stage-card { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px 12px; }
+.hdr-stage-wrap {
+  position: relative;
+  flex: 1; min-height: 260px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background:
+    repeating-conic-gradient(#141a25 0% 25%, #0f141d 0% 50%) 0 0 / 22px 22px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hdr-canvas {
+  image-rendering: pixelated;
+  max-width: 100%; max-height: 100%;
+  cursor: crosshair;
+  box-shadow: 0 4px 22px rgba(0,0,0,.45);
+}
+.hdr-inspect {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-size: 12px;
+  min-height: 34px;
+}
+.hdr-sample-pairs { flex: 0 0 auto; }
+.mark-banner {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(8,11,17,.92);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  padding: 6px 12px; border-radius: 8px; font-size: 12px;
+}
+.mark-d { display: inline-flex; align-items: center; gap: 4px; }
+.mark-d input { width: 78px; padding: 3px 6px; }
+.hdr-select {
+  font-family: inherit; font-size: 12px;
+  background: #0f141d; color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+  max-width: 260px;
+}
+
+.hdr-frame-row {
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: var(--bg-soft);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.hdr-t-edit { gap: 6px; flex-wrap: nowrap; }
+.hdr-t-edit input { width: 76px; padding: 4px 6px; }
+
+.hdr-gap-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.hdr-gap-table th, .hdr-gap-table td {
+  border: 1px solid var(--border-soft);
+  padding: 4px 6px; text-align: center;
+}
+.hdr-gap-table th { color: var(--text-dim); font-weight: 600; }
+.hdr-gap-table tr.active-row { background: rgba(77,163,255,.12); }
+
+.pair-row {
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  padding: 7px 8px;
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--bg-soft);
+}
+.pair-row.pass { border-color: rgba(52,211,153,.55); }
+.pair-row.fail { border-color: rgba(248,113,113,.55); }
+
+@media (max-width: 900px) {
+  .workbench-shell { height: auto; overflow: visible; }
+  .hdr-stage-wrap { min-height: 320px; height: 52vh; }
+}
